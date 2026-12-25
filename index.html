@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة الأفكار الإنسانية</title>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: Arial, sans-serif; background: #f4f7f6; color: #222; margin: 0; padding: 20px 15px 50px; }
+    .container { max-width: 680px; margin: auto; }
+    .card { background: #fff; padding: 24px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.07); margin-bottom: 18px; }
+    .hero { text-align: center; }
+    h1, h2 { color: #0b6e4f; margin-top: 0; }
+    p { line-height: 1.7; color: #555; }
+    .btn { display: inline-block; margin-top: 10px; padding: 12px 22px; background: #0b6e4f; color: #fff; text-decoration: none; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
+    .project { border: 1px solid #e5ece9; border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fafdfb; }
+    .tag { display: inline-block; font-size: 12px; background: #e3f2ed; color: #0b6e4f; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px; font-weight: bold; }
+    label { display: block; font-weight: bold; margin: 10px 0 5px; font-size: 14px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5d0; border-radius: 8px; font-family: inherit; font-size: 14px; }
+    textarea { min-height: 85px; resize: vertical; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; background: #e8f6f0; color: #0b6e4f; display: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card hero">
+      <h1>منصة الأفكار الإنسانية</h1>
+      <p>منصة مجانية تربط أصحاب الأفكار والمشاريع التي تخدم البشرية بالجهات المسؤولة لتبنيها ودعمها.</p>
+      <button type="button" class="btn" id="open-form-btn">اعرض فكرتك مجاناً</button>
+    </div>
+
+    <div class="card">
+      <h2>مشاريع نموذجية معروضة</h2>
+      <div id="projects-list">
+        <div class="project">
+          <span class="tag">التعليم</span>
+          <strong>مكتبة رقمية للقرى النائية</strong>
+          <p>توفير دروس ومراجع دراسية تعمل بدون إنترنت عبر أجهزة محلية منخفضة الكلفة.</p>
+        </div>
+        <div class="project">
+          <span class="tag">البيئة</span>
+          <strong>إعادة تدوير النفايات العضوية محليًا</strong>
+          <p>تحويل بقايا الطعام إلى سماد زراعي للجمعيات والتعاونيات الصغيرة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="submit-form">
+      <h2>قدّم فكرتك للجهات المسؤولة</h2>
+      <form id="idea-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="071deb52-d66a-4340-b727-890168c58bb6">
+        <input type="hidden" name="subject" value="فكرة إنسانية جديدة من المنصة">
+
+        <label for="owner">اسم صاحب الفكرة</label>
+        <input id="owner" name="owner" type="text" required placeholder="مثال: كريم منصور">
+
+        <label for="title">عنوان المشروع</label>
+        <input id="title" name="title" type="text" required placeholder="مثال: فلتر مياه منخفض التكلفة">
+
+        <label for="category">المجال</label>
+        <select id="category" name="category">
+          <option value="التعليم">التعليم</option>
+          <option value="الصحة">الصحة</option>
+          <option value="البيئة">البيئة</option>
+          <option value="التقنية المجتمعية">التقنية المجتمعية</option>
+        </select>
+
+        <label for="summary">المشكلة والحل والأثر المتوقع</label>
+        <textarea id="summary" name="summary" required placeholder="اشرح باختصار من يستفيد وكيف يحل المشروع المشكلة..."></textarea>
+
+        <label for="contact">وسيلة تواصل (بريد أو هاتف)</label>
+        <input id="contact" name="contact" type="text" required placeholder="للتواصل مع الجهات المسؤولة">
+
+        <button type="submit" class="btn">إرسال الفكرة للمراجعة</button>
+      </form>
+      <div class="msg" id="form-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const openFormBtn = document.getElementById('open-form-btn');
+    const submitSection = document.getElementById('submit-form');
+    const ownerInput = document.getElementById('owner');
+    const form = document.getElementById('idea-form');
+    const list = document.getElementById('projects-list');
+    const msg = document.getElementById('form-msg');
+
+    openFormBtn.addEventListener('click', function () {
+      submitSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => ownerInput.focus(), 300);
+    });
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const category = document.getElementById('category').value;
+      const summary = document.getElementById('summary').value.trim();
+      const data = new FormData(form);
+
+      try {
+        const response = await fetch(form.action, {
+          method: form.method,
+          body: data,
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+          const item = document.createElement('div');
+          item.className = 'project';
+          item.innerHTML = `
+            <span class="tag">${category}</span>
+            <strong>${title}</strong>
+            <p>${summary}</p>
+          `;
+          list.prepend(item);
+          form.reset();
+          msg.style.display = 'block';
+          msg.textContent = 'تم إرسال فكرتك بنجاح إلى بريد الإدارة، وأُضيفت للمعاينة.';
+        } else {
+          msg.style.display = 'block';
+          msg.textContent = 'تعذر الإرسال، تحقق من مفتاح Access Key أو اتصالك بالإنترنت.';
+        }
+      } catch (err) {
+        msg.style.display = 'block';
+        msg.textContent = 'حدث خطأ في الاتصال بالإنترنت.';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
